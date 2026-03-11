@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Acesur Eco-Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --olive: #2d5a27;
+    --olive-light: #3d7a35;
+    --olive-dark: #1e3d1a;
+    --gold: #c5a059;
+    --gold-light: #d4b472;
+    --cream: #fdfaf3;
+    --cream2: #f5f0e8;
+    --anthracite: #2a2a2a;
+    --gray: #6b7280;
+    --gray-light: #e8e4dc;
+    --white: #ffffff;
+    --success: #22c55e;
+    --error: #ef4444;
+    --card-shadow: 0 4px 24px rgba(45,90,39,0.10);
+    --glass: rgba(255,255,255,0.72);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--anthracite);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-x: hidden;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Scrollable content area */
+  .page {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 90px;
+  }
+  .page.active { display: block; }
+
+  /* ========= BOTTOM NAV ========= */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(253,250,243,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(197,160,89,0.15);
+    display: flex;
+    z-index: 100;
+    padding: 8px 0 env(safe-area-inset-bottom, 8px);
+    box-shadow: 0 -4px 24px rgba(45,90,39,0.08);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: all 0.2s;
+  }
+  .nav-item svg { width: 22px; height: 22px; transition: all 0.25s; }
+  .nav-item span { font-size: 10px; font-weight: 500; color: var(--gray); transition: all 0.2s; }
+  .nav-item.active span { color: var(--olive); font-weight: 600; }
+  .nav-item.active svg { transform: translateY(-2px); }
+  .nav-icon-circle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+  }
+  .nav-item.active .nav-icon-circle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(45,90,39,0.1);
+  }
+
+  /* ========= PAGE: INICIO ========= */
+  .home-header {
+    background: linear-gradient(155deg, var(--olive-dark) 0%, var(--olive) 55%, var(--olive-light) 100%);
+    padding: 52px 24px 32px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 32px 32px;
+  }
+  .home-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(197,160,89,0.12);
+  }
+  .home-header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(197,160,89,0.08);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    position: relative; z-index: 1;
+  }
+  .brand-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .greeting {
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+    margin-top: 4px;
+    font-family: 'Playfair Display', serif;
+  }
+  .notification-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .seeds-card {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    padding: 20px;
+    position: relative; z-index: 1;
+  }
+  .seeds-label { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .seeds-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    color: white;
+    line-height: 1;
+    margin: 4px 0 2px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .seeds-unit { font-size: 16px; font-weight: 500; color: var(--gold-light); font-family: 'DM Sans', sans-serif; }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(197,160,89,0.25);
+    border: 1px solid rgba(197,160,89,0.4);
+    border-radius: 20px;
+    padding: 5px 12px;
+    margin-top: 10px;
+  }
+  .rank-badge span { font-size: 12px; color: var(--gold-light); font-weight: 600; }
+
+  .progress-section { margin: 12px 0 4px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+  .progress-bar {
+    height: 5px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 10px;
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .home-section { padding: 24px 20px 0; }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--anthracite);
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 14px;
+  }
+  .section-title span { color: var(--olive); }
+
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(45,90,39,0.06);
+  }
+  .stat-icon { font-size: 22px; margin-bottom: 8px; }
+  .stat-value { font-size: 20px; font-weight: 700; color: var(--olive); font-family: 'Playfair Display', serif; }
+  .stat-label { font-size: 11px; color: var(--gray); font-weight: 500; }
+
+  .quick-mission-card {
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-light) 100%);
+    border-radius: 24px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    box-shadow: 0 6px 24px rgba(45,90,39,0.25);
+  }
+  .quick-mission-card:active { transform: scale(0.98); }
+  .quick-mission-icon { font-size: 36px; flex-shrink: 0; }
+  .quick-mission-text h3 { font-size: 15px; font-weight: 700; color: white; }
+  .quick-mission-text p { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+  .quick-mission-arrow { margin-left: auto; color: rgba(255,255,255,0.6); font-size: 18px; }
+
+  /* ========= PAGE: MISIONES ========= */
+  .page-header {
+    padding: 52px 24px 20px;
+    background: linear-gradient(155deg, var(--olive-dark), var(--olive));
+    border-radius: 0 0 28px 28px;
+    margin-bottom: 0;
+  }
+  .page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: white;
+    font-weight: 900;
+  }
+  .page-header p { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+  .missions-list { padding: 20px 20px 0; }
+  .mission-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(45,90,39,0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .mission-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--olive), var(--gold));
+    border-radius: 4px 0 0 4px;
+  }
+  .mission-card.completed::before { background: linear-gradient(180deg, var(--success), #16a34a); }
+  .mission-card:active { transform: scale(0.99); }
+  .mission-emoji { font-size: 32px; flex-shrink: 0; }
+  .mission-info { flex: 1; }
+  .mission-info h3 { font-size: 15px; font-weight: 700; color: var(--anthracite); }
+  .mission-info p { font-size: 12px; color: var(--gray); margin-top: 3px; line-height: 1.4; }
+  .mission-points {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .points-badge {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  .completed-badge {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+
+  /* ========= MODAL ========= */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,30,20,0.6);
+    z-index: 200;
+    justify-content: flex-end;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 430px;
+    background: var(--cream);
+    border-radius: 28px 28px 0 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-drag { width: 40px; height: 4px; background: var(--gray-light); border-radius: 4px; margin: 14px auto 0; }
+  .modal-header {
+    padding: 16px 20px 20px;
+    background: linear-gradient(135deg, var(--olive), var(--olive-light));
+    margin: 12px 16px 0;
+    border-radius: 20px;
+  }
+  .modal-mission-emoji { font-size: 38px; }
+  .modal-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: white; font-weight: 900; margin-top: 8px; }
+  .modal-header p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+  .modal-body { padding: 20px 20px 0; }
+  .learn-text {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--anthracite);
+    border-left: 3px solid var(--olive);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 20px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--olive);
+  }
+  .question-block { margin-bottom: 20px; }
+  .question-text { font-size: 14px; font-weight: 600; color: var(--anthracite); margin-bottom: 10px; line-height: 1.4; }
+  .answer-btn {
+    width: 100%;
+    background: var(--white);
+    border: 2px solid var(--gray-light);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--anthracite);
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .answer-btn:hover { border-color: var(--olive); }
+  .answer-btn.correct { background: #dcfce7; border-color: var(--success); color: #166534; }
+  .answer-btn.wrong { background: #fee2e2; border-color: var(--error); color: #991b1b; }
+  .answer-btn.correct::after { content: '✓'; margin-left: auto; font-weight: 700; color: var(--success); }
+  .answer-btn.wrong::after { content: '✗'; margin-left: auto; font-weight: 700; color: var(--error); }
+  .answer-btn:disabled { cursor: default; }
+  .answer-letter {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--cream2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--gray);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .answer-btn.correct .answer-letter { background: #16a34a; color: white; }
+  .answer-btn.wrong .answer-letter { background: var(--error); color: white; }
+
+  .complete-cta {
+    margin: 20px 20px 24px;
+    display: none;
+  }
+  .complete-cta.visible { display: block; }
+  .complete-banner {
+    background: linear-gradient(135deg, var(--olive), var(--olive-light));
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .complete-banner::before {
+    content: '🎉';
+    position: absolute;
+    font-size: 80px;
+    opacity: 0.1;
+    top: -10px; right: -10px;
+  }
+  .complete-banner h3 { font-size: 16px; font-weight: 700; color: white; font-family: 'Playfair Display', serif; }
+  .complete-banner p { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+  .complete-btn {
+    margin-top: 14px;
+    background: white;
+    color: var(--olive);
+    border: none;
+    border-radius: 16px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .complete-btn:active { transform: scale(0.97); }
+
+  /* ========= PAGE: PREMIOS ========= */
+  .rewards-grid { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .reward-card {
+    background: var(--white);
+    border-radius: 22px;
+    padding: 18px 14px;
+    box-shadow: var(--card-shadow);
+    text-align: center;
+    border: 1px solid rgba(45,90,39,0.06);
+    position: relative;
+    transition: all 0.2s;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .reward-card.locked { opacity: 0.7; }
+  .reward-card.unlocked { border: 2px solid var(--gold); }
+  .reward-card.unlocked::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(197,160,89,0.06), transparent);
+  }
+  .reward-lock {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 14px;
+    opacity: 0.5;
+  }
+  .reward-emoji { font-size: 36px; margin-bottom: 8px; }
+  .reward-name { font-size: 13px; font-weight: 700; color: var(--anthracite); line-height: 1.3; }
+  .reward-pts {
+    display: inline-block;
+    margin-top: 8px;
+    background: var(--cream2);
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--olive);
+  }
+  .reward-card.unlocked .reward-pts { background: var(--gold); color: white; }
+  .reward-claim {
+    margin-top: 8px;
+    background: linear-gradient(135deg, var(--olive), var(--olive-light));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    display: none;
+  }
+  .reward-card.unlocked .reward-claim { display: block; }
+
+  /* ========= PAGE: MI OLIVO ========= */
+  .olivo-page { padding: 0; }
+  .olivo-header {
+    background: linear-gradient(160deg, var(--olive-dark) 0%, var(--olive) 60%, var(--olive-light) 100%);
+    padding: 52px 24px 36px;
+    text-align: center;
+    border-radius: 0 0 32px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .olivo-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 70%, rgba(197,160,89,0.15) 0%, transparent 60%);
+  }
+  .olivo-tree-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 16px;
+    z-index: 1;
+  }
+  .olivo-tree { font-size: 80px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3)); display: block; }
+  .olivo-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; color: white; z-index: 1; position: relative; }
+  .olivo-subtitle { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; z-index: 1; position: relative; }
+
+  .olivo-placa {
+    background: linear-gradient(135deg, #f0d080, var(--gold), #c5a059);
+    border-radius: 20px;
+    margin: 20px 20px 0;
+    padding: 18px 20px;
+    box-shadow: 0 4px 20px rgba(197,160,89,0.35);
+    text-align: center;
+    border: 2px solid rgba(255,255,255,0.3);
+    display: none;
+  }
+  .olivo-placa.visible { display: block; }
+  .placa-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(101,67,20,0.8); font-weight: 600; }
+  .placa-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900; color: #3d2000; margin-top: 4px; }
+  .placa-sub { font-size: 11px; color: rgba(101,67,20,0.7); margin-top: 2px; }
+
+  .olivo-stats { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .olivo-stat {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--card-shadow);
+    text-align: center;
+  }
+  .olivo-stat-icon { font-size: 28px; margin-bottom: 6px; }
+  .olivo-stat-value { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: var(--olive); }
+  .olivo-stat-label { font-size: 11px; color: var(--gray); font-weight: 500; }
+
+  .rank-path { padding: 0 20px 20px; }
+  .rank-path h3 { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--anthracite); margin-bottom: 14px; }
+  .rank-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    margin-bottom: 8px;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .rank-step.current { background: rgba(45,90,39,0.08); border-color: var(--olive); }
+  .rank-step.done { background: rgba(34,197,94,0.06); border-color: rgba(34,197,94,0.2); }
+  .rank-step.locked { opacity: 0.4; }
+  .rank-step-icon { font-size: 28px; }
+  .rank-step-info { flex: 1; }
+  .rank-step-name { font-size: 14px; font-weight: 700; color: var(--anthracite); }
+  .rank-step-pts { font-size: 11px; color: var(--gray); }
+  .rank-step-check { font-size: 18px; }
+
+  /* ========= CONFETTI ========= */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: 100%;
+    pointer-events: none;
+    z-index: 300;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 12px;
+    border-radius: 2px;
+    animation: confettiFall 2.5s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ========= TOAST ========= */
+  .toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--olive);
+    color: white;
+    border-radius: 20px;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 400;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(45,90,39,0.3);
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Username modal */
+  .username-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,30,20,0.7);
+    z-index: 500;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(6px);
+  }
+  .username-modal.open { display: flex; }
+  .username-box {
+    background: var(--cream);
+    border-radius: 28px;
+    padding: 32px 28px;
+    width: 320px;
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .username-box h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: var(--olive); }
+  .username-box p { font-size: 13px; color: var(--gray); margin-top: 6px; }
+  .username-input {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px 16px;
+    border: 2px solid var(--gray-light);
+    border-radius: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    background: var(--white);
+    color: var(--anthracite);
+    transition: border 0.2s;
+  }
+  .username-input:focus { border-color: var(--olive); }
+  .username-submit {
+    width: 100%;
+    margin-top: 14px;
+    background: linear-gradient(135deg, var(--olive), var(--olive-light));
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .username-submit:active { transform: scale(0.98); }
+
+  /* Seeds animation */
+  .seeds-animation {
+    position: fixed;
+    font-size: 28px;
+    z-index: 350;
+    pointer-events: none;
+    animation: seedFloat 1.5s ease-out forwards;
+    top: 50vh;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  @keyframes seedFloat {
+    0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-80px) scale(1.5); }
+  }
+
+  /* Scrollbar hide */
+  ::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- CONFETTI CONTAINER -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========= PAGE: INICIO ========= -->
+  <div class="page active" id="page-home">
+    <div class="home-header">
+      <div class="header-top">
+        <div>
+          <div class="brand-label">🌿 Eco-Pass</div>
+          <div class="greeting">Buenos días, <span id="username-display">Olivero</span> 👋</div>
+        </div>
+        <div class="notification-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </div>
+      </div>
+      <div class="seeds-card">
+        <div class="seeds-label">🌱 Semillas de Impacto</div>
+        <div class="seeds-value"><span id="home-seeds">0</span><span class="seeds-unit">pts</span></div>
+        <div class="rank-badge">
+          <span id="home-rank-icon">🌱</span>
+          <span id="home-rank-name">Semilla del Cambio</span>
+        </div>
+        <div class="progress-section">
+          <div class="progress-label">
+            <span id="prog-label-left">0 pts</span>
+            <span id="prog-label-right">100 pts</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-section">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value" id="completed-count">0/4</div>
+          <div class="stat-label">Misiones completadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-value" id="rank-level-display">1</div>
+          <div class="stat-label">Nivel de rango</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-section">
+      <div class="section-title">Próxima <span>misión</span></div>
+      <div class="quick-mission-card" onclick="switchPage('missions')">
+        <div class="quick-mission-icon" id="next-mission-emoji">🔥</div>
+        <div class="quick-mission-text">
+          <h3 id="next-mission-title">El Milagro de la Biomasa</h3>
+          <p>Completa el quiz y gana 50 semillas</p>
+        </div>
+        <div class="quick-mission-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="home-section">
+      <div class="section-title">Tu <span>impacto</span></div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">♻️</div>
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Residuo Zero</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💧</div>
+          <div class="stat-value">0 L</div>
+          <div class="stat-label">Vertido cero</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-value">-80%</div>
+          <div class="stat-label">Plástico BiB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌍</div>
+          <div class="stat-value">UNESCO</div>
+          <div class="stat-label">Patrimonio</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= PAGE: MISIONES ========= -->
+  <div class="page" id="page-missions">
+    <div class="page-header">
+      <h1>🎯 Misiones</h1>
+      <p>Aprende y gana Semillas de Impacto</p>
+    </div>
+    <div class="missions-list" id="missions-list">
+      <!-- Cards inserted by JS -->
+    </div>
+  </div>
+
+  <!-- ========= PAGE: PREMIOS ========= -->
+  <div class="page" id="page-rewards">
+    <div class="page-header">
+      <h1>🏆 Premios</h1>
+      <p>Canjea tus Semillas por recompensas</p>
+    </div>
+    <div class="rewards-grid" id="rewards-grid">
+      <!-- Rewards inserted by JS -->
+    </div>
+  </div>
+
+  <!-- ========= PAGE: MI OLIVO ========= -->
+  <div class="page" id="page-olivo">
+    <div class="olivo-page">
+      <div class="olivo-header">
+        <div class="olivo-tree-container">
+          <span class="olivo-tree" id="olivo-tree-emoji">🌱</span>
+        </div>
+        <div class="olivo-title" id="olivo-rank-title">Semilla del Cambio</div>
+        <div class="olivo-subtitle" id="olivo-seeds-sub">0 Semillas de Impacto</div>
+      </div>
+
+      <div class="olivo-placa" id="olivo-placa">
+        <div class="placa-title">✨ Propiedad de</div>
+        <div class="placa-name" id="placa-name">—</div>
+        <div class="placa-sub">Maestro del Olivo de Oro · Acesur Eco-Pass 2024</div>
+      </div>
+
+      <div class="olivo-stats">
+        <div class="olivo-stat">
+          <div class="olivo-stat-icon">🌱</div>
+          <div class="olivo-stat-value" id="olivo-total-seeds">0</div>
+          <div class="olivo-stat-label">Semillas ganadas</div>
+        </div>
+        <div class="olivo-stat">
+          <div class="olivo-stat-icon">✅</div>
+          <div class="olivo-stat-value" id="olivo-missions-done">0</div>
+          <div class="olivo-stat-label">Misiones hechas</div>
+        </div>
+      </div>
+
+      <div class="rank-path">
+        <h3>🛤️ Tu camino</h3>
+        <div id="rank-path-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= BOTTOM NAV ========= -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2d5a27" stroke-width="2.2">
+          <path d="M3 12L12 3l9 9"/><path d="M9 21V12h6v9"/>
+        </svg>
+      </div>
+      <span>Inicio</span>
+    </div>
+    <div class="nav-item" id="nav-missions" onclick="switchPage('missions')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+        </svg>
+      </div>
+      <span>Misiones</span>
+    </div>
+    <div class="nav-item" id="nav-rewards" onclick="switchPage('rewards')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+      <span>Premios</span>
+    </div>
+    <div class="nav-item" id="nav-olivo" onclick="switchPage('olivo')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2">
+          <path d="M12 22V12"/><path d="M12 12C12 12 8 8 4 8s-1 8 8 4"/><path d="M12 12C12 12 16 8 20 8s1 8-8 4"/>
+        </svg>
+      </div>
+      <span>Mi Olivo</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ========= MISSION MODAL ========= -->
+<div class="modal-overlay" id="missionModal">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-drag"></div>
+    <div class="modal-header" id="modal-header">
+      <div class="modal-mission-emoji" id="modal-emoji">🔥</div>
+      <h2 id="modal-title">Misión</h2>
+      <p id="modal-subtitle">50 Semillas de Impacto</p>
+    </div>
+    <div class="modal-body">
+      <div class="learn-text" id="modal-text"></div>
+      <div class="quiz-section">
+        <h3>🧩 Quiz de la Misión</h3>
+        <div id="quiz-questions"></div>
+      </div>
+    </div>
+    <div class="complete-cta" id="completeCta">
+      <div class="complete-banner">
+        <h3 id="complete-title">¡Misión Cumplida! 🎉</h3>
+        <p id="complete-msg">Has ganado 50 Semillas de Impacto</p>
+        <button class="complete-btn" onclick="closeMission()">¡Genial, continuar! →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USERNAME MODAL -->
+<div class="username-modal open" id="usernameModal">
+  <div class="username-box">
+    <div style="font-size:48px;margin-bottom:8px">🌿</div>
+    <h2>Bienvenido al Eco-Pass</h2>
+    <p>¿Cómo te llamas, guardián del olivar?</p>
+    <input class="username-input" id="usernameInput" placeholder="Tu nombre..." maxlength="20">
+    <button class="username-submit" onclick="setUsername()">Empezar mi aventura 🌱</button>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let state = {
+  username: 'Olivero',
+  totalSeeds: 0,
+  completedMissions: [],
+};
+
+const RANKS = [
+  { name: 'Semilla del Cambio',    icon: '🌱', min: 0,    max: 100,  level: 1 },
+  { name: 'Protector del Olivar',  icon: '🍃', min: 101,  max: 500,  level: 2 },
+  { name: 'Centinela Circular',    icon: '⚙️', min: 501,  max: 1200, level: 3 },
+  { name: 'Maestro del Olivo de Oro', icon: '🌳', min: 1201, max: Infinity, level: 4 },
+];
+
+const MISSIONS = [
+  {
+    id: 'biomasa',
+    emoji: '🔥',
+    title: 'El Milagro de la Biomasa',
+    subtitle: 'Energía Circular',
+    text: 'En Acesur hemos alcanzado el hito de Residuo Cero. ¿Sabías que el hueso de la aceituna no se tira? Lo procesamos en nuestras plantas para convertirlo en biomasa. Esta energía limpia alimenta nuestras calderas, reduciendo drásticamente el uso de gas y nuestra huella de carbono.',
+    questions: [
+      {
+        q: '¿Qué porcentaje de subproductos de la aceituna logra valorizar Acesur?',
+        answers: ['El 50%', 'El 100% (Residuo Cero)', 'Solo el 20%'],
+        correct: 1,
+      },
+      {
+        q: '¿En qué se transforma el hueso de la aceituna tras su procesado?',
+        answers: ['En plástico reciclado', 'En biomasa para energía limpia', 'En fertilizante líquido'],
+        correct: 1,
+      },
+      {
+        q: '¿Cuál es el principal beneficio de usar biomasa en las fábricas?',
+        answers: ['Que el aceite sepa mejor', 'Reducir la dependencia de combustibles fósiles (Gas)', 'Ahorrar agua'],
+        correct: 1,
+      },
+    ],
+  },
+  {
+    id: 'bib',
+    emoji: '📦',
+    title: 'El Futuro del Envase',
+    subtitle: 'Bag-in-Box',
+    text: 'El nuevo formato Bag-in-Box (BiB) de Coosur no es solo comodidad. Este envase utiliza un 80% menos de plástico que las botellas de PET convencionales y su caja de cartón es 100% reciclable. Es la forma más eficiente de transportar salud a tu cocina.',
+    questions: [
+      {
+        q: '¿Cuánto plástico ahorra el formato Bag-in-Box frente a la botella tradicional?',
+        answers: ['Un 20%', 'Un 50%', 'Un 80%'],
+        correct: 2,
+      },
+      {
+        q: '¿Qué parte del envase Bag-in-Box es 100% reciclable?',
+        answers: ['Solo el grifo', 'Tanto la caja de cartón como los materiales auxiliares', 'Ninguna parte'],
+        correct: 1,
+      },
+      {
+        q: '¿Cuál es la principal ventaja logística de este envase?',
+        answers: ['Es más pesado', 'Es más eficiente de transportar y ocupa menos espacio', 'Es transparente'],
+        correct: 1,
+      },
+    ],
+  },
+  {
+    id: 'agua',
+    emoji: '💧',
+    title: 'Almazara Vertido Cero',
+    subtitle: 'Cuidado del Agua',
+    text: 'El agua es nuestro recurso más preciado. En nuestras almazaras hemos implementado tecnología de circuito cerrado para lograr el Vertido Cero. Reutilizamos cada gota en el proceso de limpieza y producción, protegiendo los acuíferos de Jaén y el entorno natural.',
+    questions: [
+      {
+        q: "¿Qué significa el concepto 'Vertido Cero' en Acesur?",
+        answers: ['Que no usamos agua', 'Que no se vierte agua contaminada al exterior, se reutiliza', 'Que el aceite no lleva agua'],
+        correct: 1,
+      },
+      {
+        q: '¿Dónde se aplica principalmente esta tecnología de ahorro hídrico?',
+        answers: ['En las oficinas', 'En las Almazaras y centros de producción', 'En los camiones de reparto'],
+        correct: 1,
+      },
+      {
+        q: '¿Qué recurso natural protegemos con esta medida?',
+        answers: ['El aire', 'Los acuíferos y cuencas hidrográficas', 'El sol'],
+        correct: 1,
+      },
+    ],
+  },
+  {
+    id: 'fundacion',
+    emoji: '🕊️',
+    title: 'Tu Huella Social',
+    subtitle: 'Fundación JR Guillén',
+    text: 'La sostenibilidad no es solo verde, es humana. A través de la Fundación Juan Ramón Guillén, Acesur trabaja para que el Paisaje del Olivar sea reconocido como Patrimonio de la Humanidad por la UNESCO, protegiendo el empleo rural y la cultura milenaria.',
+    questions: [
+      {
+        q: '¿Qué entidad de Acesur lidera los proyectos sociales y culturales?',
+        answers: ['El departamento de ventas', 'La Fundación Juan Ramón Guillén', 'La oficina internacional'],
+        correct: 1,
+      },
+      {
+        q: '¿Qué reconocimiento busca la Fundación para el olivar andaluz?',
+        answers: ['El récord Guinness', 'Patrimonio de la Humanidad por la UNESCO', 'Premio a la mejor empresa'],
+        correct: 1,
+      },
+      {
+        q: '¿Qué tipo de empleo fomenta este compromiso?',
+        answers: ['Empleo temporal', 'Empleo rural y arraigo en las zonas olivareras', 'Empleo solo en ciudades'],
+        correct: 1,
+      },
+    ],
+  },
+];
+
+const REWARDS = [
+  { id: 'coupon1', emoji: '🛒', name: 'Cupón 1€ descuento', pts: 150 },
+  { id: 'coupon3', emoji: '🎁', name: 'Cupón 3€ Coosur', pts: 300 },
+  { id: 'kit', emoji: '🫙', name: 'Kit Degustación Aceite', pts: 600 },
+  { id: 'visita', emoji: '🏭', name: 'Visita a la Almazara', pts: 1000 },
+  { id: 'libro', emoji: '📗', name: 'Libro Cultura Olivar', pts: 400 },
+  { id: 'oro', emoji: '🌳', name: 'Olivo de Oro (NFT)', pts: 2000 },
+];
+
+// ============ CURRENT MISSION STATE ============
+let currentMission = null;
+let answersState = {}; // { q0: true/false, q1: true/false, q2: true/false }
+let questionsAnswered = 0;
+
+// ============ UTILS ============
+function getRank(pts) {
+  for (let r of RANKS) {
+    if (pts >= r.min && pts <= r.max) return r;
+  }
+  return RANKS[RANKS.length - 1];
+}
+
+function getProgress(pts) {
+  const rank = getRank(pts);
+  if (rank.max === Infinity) return 100;
+  const range = rank.max - rank.min;
+  const progress = pts - rank.min;
+  return Math.min(100, Math.round((progress / range) * 100));
+}
+
+function showToast(msg, duration = 2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#2d5a27', '#c5a059', '#22c55e', '#fdfaf3', '#d4b472', '#3d7a35'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (8 + Math.random() * 12) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDelay = Math.random() * 1 + 's';
+    piece.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 3500);
+  }
+}
+
+// ============ NAVIGATION ============
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    n.querySelector('svg').setAttribute('stroke', '#9ca3af');
+  });
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  navEl.classList.add('active');
+  navEl.querySelector('svg').setAttribute('stroke', '#2d5a27');
+  updateUI();
+}
+
+// ============ UPDATE UI ============
+function updateUI() {
+  const pts = state.totalSeeds;
+  const rank = getRank(pts);
+  const prog = getProgress(pts);
+  const completed = state.completedMissions.length;
+
+  // Home
+  document.getElementById('home-seeds').textContent = pts;
+  document.getElementById('home-rank-icon').textContent = rank.icon;
+  document.getElementById('home-rank-name').textContent = rank.name;
+  document.getElementById('progress-fill').style.width = prog + '%';
+  document.getElementById('prog-label-left').textContent = pts + ' pts';
+  document.getElementById('prog-label-right').textContent = (rank.max === Infinity ? '1200+ pts' : rank.max + ' pts');
+  document.getElementById('completed-count').textContent = completed + '/4';
+  document.getElementById('rank-level-display').textContent = rank.level;
+  document.getElementById('username-display').textContent = state.username;
+
+  // Next mission
+  const nextMission = MISSIONS.find(m => !state.completedMissions.includes(m.id));
+  if (nextMission) {
+    document.getElementById('next-mission-emoji').textContent = nextMission.emoji;
+    document.getElementById('next-mission-title').textContent = nextMission.title;
+  } else {
+    document.getElementById('next-mission-emoji').textContent = '🏆';
+    document.getElementById('next-mission-title').textContent = '¡Todas completadas!';
+  }
+
+  // Mi Olivo
+  document.getElementById('olivo-tree-emoji').textContent = rank.icon;
+  document.getElementById('olivo-rank-title').textContent = rank.name;
+  document.getElementById('olivo-seeds-sub').textContent = pts + ' Semillas de Impacto';
+  document.getElementById('olivo-total-seeds').textContent = pts;
+  document.getElementById('olivo-missions-done').textContent = completed;
+  document.getElementById('placa-name').textContent = state.username;
+
+  // Show placa if Maestro
+  const placa = document.getElementById('olivo-placa');
+  if (rank.level === 4) { placa.classList.add('visible'); }
+  else { placa.classList.remove('visible'); }
+
+  // Rank path
+  const pathList = document.getElementById('rank-path-list');
+  pathList.innerHTML = '';
+  RANKS.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'rank-step';
+    if (pts >= r.min) {
+      div.classList.add(pts > r.max && r.max !== Infinity ? 'done' : 'current');
+    } else {
+      div.classList.add('locked');
+    }
+    div.innerHTML = `
+      <div class="rank-step-icon">${r.icon}</div>
+      <div class="rank-step-info">
+        <div class="rank-step-name">${r.name}</div>
+        <div class="rank-step-pts">${r.min} - ${r.max === Infinity ? '∞' : r.max} pts</div>
+      </div>
+      <div class="rank-step-check">${pts >= r.min ? (pts > r.max && r.max !== Infinity ? '✅' : '⭐') : '🔒'}</div>
+    `;
+    pathList.appendChild(div);
+  });
+
+  // Missions list
+  renderMissions();
+  // Rewards
+  renderRewards();
+}
+
+// ============ RENDER MISSIONS ============
+function renderMissions() {
+  const list = document.getElementById('missions-list');
+  list.innerHTML = '';
+  MISSIONS.forEach(m => {
+    const done = state.completedMissions.includes(m.id);
+    const div = document.createElement('div');
+    div.className = 'mission-card' + (done ? ' completed' : '');
+    div.innerHTML = `
+      <div class="mission-emoji">${m.emoji}</div>
+      <div class="mission-info">
+        <h3>${m.title}</h3>
+        <p>${m.subtitle}</p>
+      </div>
+      <div class="mission-points">
+        <div class="points-badge">+50 🌱</div>
+        ${done ? '<div class="completed-badge">✓ Hecho</div>' : ''}
+      </div>
+    `;
+    if (!done) div.onclick = () => openMission(m);
+    list.appendChild(div);
+  });
+}
+
+// ============ RENDER REWARDS ============
+function renderRewards() {
+  const grid = document.getElementById('rewards-grid');
+  grid.innerHTML = '';
+  REWARDS.forEach(r => {
+    const unlocked = state.totalSeeds >= r.pts;
+    const div = document.createElement('div');
+    div.className = 'reward-card' + (unlocked ? ' unlocked' : ' locked');
+    div.innerHTML = `
+      ${!unlocked ? '<div class="reward-lock">🔒</div>' : ''}
+      <div class="reward-emoji">${r.emoji}</div>
+      <div class="reward-name">${r.name}</div>
+      <div class="reward-pts">${r.pts} 🌱</div>
+      <button class="reward-claim" onclick="claimReward('${r.name}')">Canjear →</button>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+// ============ OPEN MISSION ============
+function openMission(mission) {
+  currentMission = mission;
+  answersState = {};
+  questionsAnswered = 0;
+
+  document.getElementById('modal-emoji').textContent = mission.emoji;
+  document.getElementById('modal-title').textContent = mission.title;
+  document.getElementById('modal-subtitle').textContent = mission.subtitle + ' · 50 Semillas';
+  document.getElementById('modal-text').textContent = mission.text;
+
+  const completeCta = document.getElementById('completeCta');
+  completeCta.classList.remove('visible');
+
+  // Build quiz
+  const container = document.getElementById('quiz-questions');
+  container.innerHTML = '';
+  mission.questions.forEach((q, qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = 'qblock-' + qi;
+
+    let answersHTML = '';
+    q.answers.forEach((a, ai) => {
+      const letter = ['A', 'B', 'C'][ai];
+      answersHTML += `
+        <button class="answer-btn" id="ans-${qi}-${ai}" onclick="answerQuestion(${qi}, ${ai})">
+          <div class="answer-letter">${letter}</div>
+          ${a}
+        </button>
+      `;
+    });
+
+    block.innerHTML = `
+      <div class="question-text">${qi + 1}. ${q.q}</div>
+      ${answersHTML}
+    `;
+    container.appendChild(block);
+  });
+
+  // Scroll to top of modal
+  document.getElementById('modalSheet').scrollTop = 0;
+  document.getElementById('missionModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+// ============ ANSWER QUESTION ============
+function answerQuestion(qi, ai) {
+  const mission = currentMission;
+  if (answersState[qi] !== undefined) return; // already answered
+
+  const correct = mission.questions[qi].correct;
+  const isCorrect = ai === correct;
+  answersState[qi] = isCorrect;
+  questionsAnswered++;
+
+  // Disable all buttons for this question
+  for (let i = 0; i < 3; i++) {
+    const btn = document.getElementById(`ans-${qi}-${i}`);
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === ai && !isCorrect) btn.classList.add('wrong');
+  }
+
+  // Check if all 3 answered
+  if (questionsAnswered === mission.questions.length) {
+    const allCorrect = Object.values(answersState).every(v => v);
+    setTimeout(() => {
+      if (allCorrect) {
+        completeMission();
+      } else {
+        showToast('❌ Alguna respuesta fue incorrecta. ¡Revisa e inténtalo de nuevo!');
+        setTimeout(() => {
+          openMission(mission);
+        }, 1800);
+      }
+    }, 600);
+  }
+}
+
+// ============ COMPLETE MISSION ============
+function completeMission() {
+  const mission = currentMission;
+  if (state.completedMissions.includes(mission.id)) return;
+
+  state.completedMissions.push(mission.id);
+  state.totalSeeds += 50;
+
+  const rank = getRank(state.totalSeeds);
+  document.getElementById('complete-title').textContent = '¡Misión Cumplida! 🎉';
+  document.getElementById('complete-msg').textContent = `Has ganado 50 Semillas. Tu rango ahora es ${rank.icon} ${rank.name}`;
+
+  document.getElementById('completeCta').classList.add('visible');
+
+  // Scroll to bottom of modal to show CTA
+  const sheet = document.getElementById('modalSheet');
+  setTimeout(() => sheet.scrollTo({ top: sheet.scrollHeight, behavior: 'smooth' }), 100);
+
+  launchConfetti();
+  updateUI();
+}
+
+// ============ CLOSE MISSION ============
+function closeMission() {
+  document.getElementById('missionModal').classList.remove('open');
+  document.body.style.overflow = '';
+  updateUI();
+}
+
+// Close modal on overlay click
+document.getElementById('missionModal').addEventListener('click', function(e) {
+  if (e.target === this) closeMission();
+});
+
+// ============ CLAIM REWARD ============
+function claimReward(name) {
+  launchConfetti();
+  showToast('🎁 ¡' + name + ' canjeado con éxito!');
+}
+
+// ============ USERNAME ============
+function setUsername() {
+  const input = document.getElementById('usernameInput');
+  const val = input.value.trim();
+  if (!val) { input.style.borderColor = '#ef4444'; return; }
+  state.username = val;
+  document.getElementById('usernameModal').classList.remove('open');
+  updateUI();
+  showToast('🌿 ¡Bienvenido, ' + val + '!');
+}
+
+document.getElementById('usernameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') setUsername();
+});
+
+// ============ INIT ============
+updateUI();
+switchPage('home');
+</script>
+</body>
+</html>
